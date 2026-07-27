@@ -1,43 +1,30 @@
-from scheduler.read_dataset import load_dataset
-from scheduler.timetable import create_empty_timetable
-from scheduler.allocator import allocate_theory
+from scheduler.scheduler_engine import SchedulerEngine
 
 
-def generate_timetable():
+def main():
 
-    # Load dataset
-    data = load_dataset()
+    engine = SchedulerEngine()
 
-    divisions = data["divisions"]
+    engine.show_summary()
 
-    # Create empty timetables
-    all_timetables = {}
+    engine.generate()
 
-    for _, row in divisions.iterrows():
-        division = row["Division"]
-        all_timetables[division] = create_empty_timetable(division)
+    for division in engine.timetables:
 
-    print("\n========== EMPTY TIMETABLE CREATED ==========\n")
+        print("\n====================================")
+        print("TIMETABLE :", division)
+        print("====================================")
 
-    # Allocate theory lectures
-    all_timetables = allocate_theory(
-        data["subjects"],
-        all_timetables
-    )
+        timetable = engine.timetables[division]
 
-    # Print only SY-A timetable
-    print("\n========== SY-A TIMETABLE ==========\n")
+        for day in timetable:
 
-    for day in all_timetables["SY-A"]:
+            print(f"\n{day}")
 
-        print(day)
+            for slot in timetable[day]:
 
-        for slot, lecture in all_timetables["SY-A"][day].items():
-
-            print(f"{slot} : {lecture}")
-
-        print()
+                print(slot, ":", timetable[day][slot])
 
 
 if __name__ == "__main__":
-    generate_timetable()
+    main()

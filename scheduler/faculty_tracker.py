@@ -1,34 +1,24 @@
-DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-
-SLOTS = ["P1", "P2", "P3", "P4", "P5", "P6", "P7"]
+from scheduler.slot_allocator import DAYS, SLOTS
 
 
-def create_faculty_tracker(faculty_df):
+class FacultyTracker:
 
-    tracker = {}
+    def __init__(self):
 
-    for _, row in faculty_df.iterrows():
-
-        faculty = row["Faculty_ID"]
-
-        tracker[faculty] = {}
+        self.tracker = {}
 
         for day in DAYS:
 
-            tracker[faculty][day] = {}
+            self.tracker[day] = {}
 
             for slot in SLOTS:
 
-                tracker[faculty][day][slot] = None
+                self.tracker[day][slot] = []
 
-    return tracker
+    def is_available(self, faculty, day, slot):
 
+        return faculty not in self.tracker[day][slot]
 
-def is_faculty_available(tracker, faculty, day, slot):
+    def occupy(self, faculty, day, slot):
 
-    return tracker[faculty][day][slot] is None
-
-
-def book_faculty(tracker, faculty, day, slot, division):
-
-    tracker[faculty][day][slot] = division
+        self.tracker[day][slot].append(faculty)
